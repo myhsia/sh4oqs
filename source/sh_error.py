@@ -79,7 +79,7 @@ def error(prefix, method, case, label = ""):
     if got is None:
         return None
     t, C = got
-    tf = parse_xlims(load_config(prefix)["xlims"], reorder = True)[0][1]
+    tf = parse_xlims(load_config(prefix)["xlims_calc"], reorder = True)[0][1]
     win = t <= tf * (1.0 + 1e-9)
     if t[win][-1] < tf * (1.0 - 1e-6):
         warnings.warn(
@@ -115,7 +115,7 @@ def main():
                              "cases": {c: v for c, v in per.items()
                                        if v is not None},
                              "tf": float(
-                    parse_xlims(load_config(prefix)["xlims"],
+                    parse_xlims(load_config(prefix)["xlims_calc"],
                                 reorder = True)[0][1])}
     if os.path.exists(JSON):
         with open(JSON) as f:
