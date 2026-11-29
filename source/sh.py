@@ -109,7 +109,7 @@ def _compute(source: str, method: str = "mash", quantum: bool = True,
         model = (pv0, pv1, pv2, -pv0, -pv1, -pv2)
     a = float(params["anharmon"]) * np.sqrt(7.0 / 6.0) if anharm else 0.0
     xlims = parse_xlims(params["xlims_calc"], reorder = True)
-    tf    = xlims_calc[0][1]
+    tf    = xlims[0][1]
     omega, c = ohmic_modes(lambd, wC, N = N, wmax_factor = wmax_factor)
     # The quartic stiffening raises the fastest effective frequency, so an
     # anharmonic run needs a shorter step than a harmonic one.
