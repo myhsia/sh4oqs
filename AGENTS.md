@@ -60,7 +60,8 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   (`ohmic_modes`), thermal bath sampling (`sample_bath`), the coupling parser (`parse_coeffs`),
   file IO (`save_group`/`load_group`), the window parser,
   the extended-DEOM reference, the error metric, the correlation-matrix basis/contractions, and
-  the label pinning (`_pin_ylabel`/`_pin_text`/`_pin_xlabel`).  The synced `pltools.py` also carries
+  the label pinning (`_pin_ylabel`/`_pin_text`/`_pin_xlabel`).  The key bar keeps its legend border but no fill, so a slide background reads
+  through.  The synced `pltools.py` also carries
   the error-matrix helpers `GridPlt.log_range`, `GridPlt.matrix_panel`, `GridPlt.panel_bar_height`
   and the `inline` mode of `GridPlt._pin_xlabel`, and `corrmat_page.convergence` takes
   `panel_aspect` to size its side column, and draws no case tag when `tag = None`; all unused here.
