@@ -61,8 +61,9 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   file IO (`save_group`/`load_group`), the window parser,
   the extended-DEOM reference, the error metric, the correlation-matrix basis/contractions, and
   the label pinning (`_pin_ylabel`/`_pin_text`/`_pin_xlabel`).  The synced `pltools.py` also carries
-  the error-matrix helpers `GridPlt.log_range` and `GridPlt.matrix_panel`, and the `inline` mode of
-  `GridPlt._pin_xlabel`, unused here.
+  the error-matrix helpers `GridPlt.log_range`, `GridPlt.matrix_panel`, `GridPlt.panel_bar_height`
+  and the `inline` mode of `GridPlt._pin_xlabel`, and `corrmat_page.convergence` takes
+  `panel_aspect` to size its side column; all unused here.
   The five reported observables are contractions of `C` (`corrmat.py`), computed at plot time only.
 - `source/reference.py` — **synced** reference driver (HEOM / extended DEOM, writes
   `corrmat_heom.npz`).
@@ -242,10 +243,14 @@ built there at all.
   uploads it with `source/config`, extracts in `~/oqs-bin` with up to three attempts, runs
   `--version` and the verifier there and closes the connection.  Manual only.
 
-**The rule.**  A *fundamental* change (driver, shared library, config, requirements) is not
+**The rule.**  A *fundamental* change is one that can change what the frozen bundle **computes or
+writes** (the `.npz` path): the driver the bundle freezes, a library module on its import graph, a
+`config/`, or the requirements.  It is not
 finished until the `bin-<sha7>` release exists for that commit and `fetch-binaries.sh` has
-downloaded it with a passing numeric check; `*.md` is not fundamental.  Report the sha and the
-verification line.
+downloaded it with a passing numeric check.  `*.md` is not fundamental, and neither is plotting or
+layout (`source/FIG*.py`, `library/pltools.py`, `library/corrmat.py`, `library/corrmat_page.py`,
+`library/mre.py`): those are verified locally (regenerate the PDF, `latexmk` 0 overfull / 0
+undefined) and build nothing.  Report the sha and the verification line.
 
 On the cluster: extract `dist/sh-linux-x64.tar.gz` and the configs in the home directory, then
 `python3 verify_binary.py sh sh/sh` once on the login node and `./sh/sh A-base_line -method mash …` inside Slurm
