@@ -63,7 +63,7 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   the label pinning (`_pin_ylabel`/`_pin_text`/`_pin_xlabel`).  The synced `pltools.py` also carries
   the error-matrix helpers `GridPlt.log_range`, `GridPlt.matrix_panel`, `GridPlt.panel_bar_height`
   and the `inline` mode of `GridPlt._pin_xlabel`, and `corrmat_page.convergence` takes
-  `panel_aspect` to size its side column; all unused here.
+  `panel_aspect` to size its side column, and draws no case tag when `tag = None`; all unused here.
   The five reported observables are contractions of `C` (`corrmat.py`), computed at plot time only.
 - `source/reference.py` — **synced** reference driver (HEOM / extended DEOM, writes
   `corrmat_heom.npz`).
