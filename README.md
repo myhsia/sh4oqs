@@ -28,24 +28,23 @@ Results are written to `output/data/<prefix>/corrmat_<method>[_<label>].npz` —
 correlation matrix per case (`t_<case>` plus a `(nt, 4, 4)` matrix), the same schema as the MKCT
 archives.  The five observables are contractions of that matrix, computed at plot time.
 
-## CI data generation
+## Data generation and releases
 
-The full production run is cheaper on GitHub Actions: dispatch the `Data` workflow and download
-the results (public repository, so the runner minutes are free).
+Data are generated on the HPC cluster (reachable only on the campus network), not by
+GitHub Actions; the old data workflow was retired.  CI only runs the tests and builds
+frozen binaries.  A verified run is not a release: publish data only when explicitly asked.
 
 ```bash
-gh workflow run data.yaml                     # A-base_line x {fssh, mash} = 2 jobs
-gh run watch <id> --exit-status
-PROXY=$(cat ~/.config/opencode/proxy)         # artifacts download through the proxy
-https_proxy="$PROXY" http_proxy="$PROXY" gh run download <id> -n sh-data -D /tmp
-tar -xzf /tmp/sh-data.tar.gz -C source/output/data/   # -> source/output/data/<config>/
+bash tools/release-data.sh --plan       # validate and list the seven scenarios
+bash tools/release-data.sh --pack       # build dist/data-YYYYMMDD/ + SHA256SUMS
+bash tools/release-data.sh --release    # publish the data-YYYYMMDD release
+bash tools/fetch-data.sh                # fetch newest data-* release locally
 ```
 
-Each job handles one `<config> x <method>`, runs the four cases internally, and uploads
-`data/<config>/*.npz`; the `combine` job packs every job into the single `sh-data` tarball
-(retained 30 days).  Both methods (FSSH and MASH) are enabled; the other scenarios are commented
-out in `RUNLIST` for now.  A job has 350 minutes, so MASH fits 480 000 trajectories at `N = 3200`
-while FSSH (about nine initial states per sample) fits about 120 000.
+Only scenarios `A-base_line` ... `G-linear_quad` are packed (test prefixes and labelled
+experiment archives excluded); each scenario is one `<scenario>.zip` holding its canonical
+`corrmat*.npz` archives plus `SHA256SUMS` beside the zips.  Data releases are separate from
+the `bin-<sha7>` binary releases.
 
 ## Regression suite
 
