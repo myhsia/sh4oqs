@@ -80,8 +80,7 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   present, so a single-case method still yields its reduced pages.  Both flags are defined in
   `mkct4oqs/AGENTS.md`.
 - `source/environment.yaml`, `source/requirements.txt` — the `sh` environment.
-- `.github/workflows/ci.yaml`, `.github/workflows/data.yaml`, `.github/actions/sh-env/action.yml` —
-  CI (see below).
+- `.github/workflows/ci.yaml`, `.github/actions/sh-env/action.yml` — CI (see below).
 - `tools/sync_from_mkct.sh` — copies the shared pieces from `../mkct4oqs/source`.
 - `source/tools/link_heom.sh` — links the reference `corrmat_heom.npz` (generated in `dmrg4oqs`)
   into `source/output/data/<prefix>/`; run it once per checkout after the data land.
@@ -109,8 +108,8 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
 - Trajectory budgets: `N_TRAJ` (the defaults, used when `-n_traj` is absent) is `mash` 40000,
   `fssh` 20000, `lsc` 40000, `ehrenfest` 20000.  The **production** setting is larger and is passed
   explicitly: `N = 3200`, `wmax_factor = 10`, `dt = 0.01`, **MASH 480 000**, **FSSH 120 000**.
-- **Step size.** `-dt` is **0.01** by default, in the parser, its help text, `run()`'s signature and
-  the `data.yaml` input description alike.  An anharmonic run additionally caps the step at
+- **Step size.** `-dt` is **0.01** by default, in the parser, its help text and `run()`'s
+  signature alike.  An anharmonic run additionally caps the step at
   `dt <= 0.4 / w_max`; without that, a rare high-energy trajectory diverges at the velocity-Verlet
   stability limit.
 - Parallelism: `-nproc` runs the cases as separate processes (default 4), `-njobs` splits each
@@ -182,33 +181,30 @@ unpinned, so the libraries float to latest at install time.
 - `.github/workflows/ci.yaml` — `Syntax (compileall)`, `Build environment (conda)`, and the
   `Surface-hopping suite`; triggers are push/PR (Markdown ignored), the daily 09:41 UTC schedule,
   and manual dispatch.
-- `.github/workflows/data.yaml` — **manual only** (`workflow_dispatch`; the configs live in the
-  other repository, so a config change could not fire it).  Shape: `plan` → `build_env` →
-  a matrix over **`<config> × <method>`** (`max-parallel: 20`, `timeout-minutes: 350`) → `combine`.
-  Each job runs the four cases inside itself as parallel processes and uploads
-  `source/output/data/` as artifact `sh-<config>-<method>`; `combine` packs every artifact of the
-  run into the `sh-data` tarball (30-day retention for both).  `run-name` puts the config and
-  method in the run title.
-- `.github/workflows/collect.yaml` — **manual only** (`workflow_dispatch`): packs the `sh-data`
-  artifacts of several Data runs (input `runs`, space-separated ids) into one tarball, so a batch
-  dispatched as per-config runs is a single download.
-- Inputs: `configs` (default `A-base_line`), `methods` (default `fssh mash`), `n_traj` (empty: the
-  `N_TRAJ` budget), `N`, `njobs`, `dt` (empty: the driver's default), `wmax`, `label`, `sampling`.
-  The `cases` input still exists and is exported by `plan`, but it is **unused**: the matrix has no
-  case dimension and `sh.run` always runs all four `CASES`.
-- The repository is public, so runner minutes are free; the production data are generated on CI
-  rather than locally.  A method that needs more than the 350-min job budget must be split by
-  `label` or have `n_traj` reduced (see Validity).
+- Data generation on CI was retired: see *Data generation and data releases* below.
+
+## Data generation and data releases
+
+Data are generated on the HPC cluster (reachable only on the campus network),
+not by GitHub Actions; the old data workflows were retired.  A verified run is
+not a release: publish data only when the user explicitly asks for a new data
+release (after a full A-G regeneration the agent may ask whether to release).
 
 ```bash
-gh workflow run data.yaml                        # A-base_line × {fssh, mash} = 2 jobs
-gh run watch <id> --exit-status
-PROXY=$(cat ~/.config/opencode/proxy)            # artifacts download through the proxy
-https_proxy="$PROXY" http_proxy="$PROXY" gh run download <id> -n sh-data -D /tmp
-tar -xzf /tmp/sh-data.tar.gz -C source/output/data/   # -> source/output/data/<config>/
+bash tools/release-data.sh --plan       # validate and list the seven scenarios
+bash tools/release-data.sh --pack       # build dist/data-YYYYMMDD/ + SHA256SUMS
+bash tools/release-data.sh --release    # publish the data-YYYYMMDD release
+bash tools/fetch-data.sh                # fetch newest data-* release locally
 ```
 
-Passing `configs="<all eleven>"` gives 11 × 2 = 22 jobs, one per `(config, method)`.
+Only the seven production scenarios `A-base_line`, `B-no_bias`, `C-fast_bath`,
+`D-slow_bath`, `E-lowT`, `F-highT`, `G-linear_quad` are packed; test prefixes
+and labelled experiment archives are excluded.  Each scenario is one
+`<scenario>.zip` (canonical `corrmat*.npz`, `corrmat_heom.npz`, `moments.*.npz`
+where present, `bathker.npz` where present); `SHA256SUMS` rides beside the zips.
+Data releases use tag `data-YYYYMMDD` (with `-N` on a collision), parallel to
+the `bin-<sha7>` binary releases; `fetch-data.sh` selects the newest `data-*`
+by date, not GitHub's `latest`.
 
 ## Frozen binaries
 

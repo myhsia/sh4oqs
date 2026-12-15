@@ -106,22 +106,7 @@ The bare-system error falls as `1/sqrt(n_traj)`, so a rising floor there indicat
 bias rather than Monte-Carlo noise; the coupled single-mode checks bound the method error instead.
 CI runs the suite on every push.
 
-CI: `.github/workflows/ci.yaml` (syntax + environment + regression suite) and
-`.github/workflows/data.yaml` (manual, matrix over `<config> x <method>`; each job runs the four
-cases internally and uploads `source/output/data/` as `sh-<config>-<method>`; a `combine` job packs
-the run into the `sh-data` tarball, retained 30 days).  The matrix has no case dimension — the
-workflow's `cases` input is currently unused.  Defaults: `configs=A-base_line`, `methods="fssh
-mash"`.  The repository is public, so the runner minutes are free and the production data are
-generated on CI rather than locally:
-
-```bash
-gh workflow run data.yaml                       # A-base_line x {fssh, mash} = 2 jobs
-gh run watch <id> --exit-status
-PROXY=$(cat ~/.config/opencode/proxy)
-https_proxy="$PROXY" http_proxy="$PROXY" gh run download <id> -n sh-data -D /tmp
-tar -xzf /tmp/sh-data.tar.gz -C source/output/data/   # -> source/output/data/<config>/
-```
-
-A job has 350 minutes; at `N = 3200` MASH fits 480 000 trajectories while FSSH (about nine initial
-states per sample) fits only about 120 000.  There is no automatic trigger, because the configs are
-owned by the other repository.
+CI: `.github/workflows/ci.yaml` (syntax + environment + regression suite).  Heavy production
+data are generated on the HPC cluster with the frozen binary, not by CI; a verified run is
+published only on the user's explicit request with `bash tools/release-data.sh --release`
+(tag `data-YYYYMMDD`), and retrieved with `bash tools/fetch-data.sh`.
