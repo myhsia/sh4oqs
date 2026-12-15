@@ -33,9 +33,8 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
    unpinned (`numpy`, `numba`, `matplotlib`, `pyyaml`).
 2. All commands assume the working directory is `./source` and the `sh` env is active; the drivers
    use paths relative to `./source` (e.g. `./config`, `./output`).
-3. Entry points: `sh.py` (generate the data), `sh_error.py` (the accuracy table),
-   `FIG0@corrmat.py` / `FIG4@robustness.py` (figures), and
-   `library/surface_hopping/validation.py` (the regression suite).
+3. Entry points: `sh.py` (generate the data), `sh_error.py` (the accuracy table), and
+   `library/surface_hopping/validation.py` (the regression suite).  Plotting lives only in `talks`.
 
 ## Project layout
 
@@ -55,30 +54,16 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   spin-LSC, selected with `-method lsc`.
 - `source/library/surface_hopping/validation.py` — regression suite (exact single-mode and bare
   two-level references).
-- `source/library/{qutils,fsutils,pltools,paths,extended_deom,mre,corrmat}.py` — **synced** shared
+- `source/library/{qutils,fsutils,paths,extended_deom,mre,corrmat}.py` — **synced** compute
   modules: the Pauli basis and `ladder_ops`, the Ohmic density with its Gauss-Legendre modes
   (`ohmic_modes`), thermal bath sampling (`sample_bath`), the coupling parser (`parse_coeffs`),
   file IO (`save_group`/`load_group`), the window parser,
-  the extended-DEOM reference, the error metric, the correlation-matrix basis/contractions, and
-  the label pinning (`_pin_ylabel`/`_pin_text`/`_pin_xlabel`).  The key bar keeps its legend border but no fill, so a slide background reads
-  through.  The synced `pltools.py` also carries
-  the error-matrix helpers `GridPlt.log_range`, `GridPlt.matrix_panel`, `GridPlt.panel_bar_height`
-  and the `inline` mode of `GridPlt._pin_xlabel`, and `corrmat_page.convergence` takes
-  `panel_aspect` to size its side column, and draws no case tag when `tag = None`; all unused here.
-  The five reported observables are contractions of `C` (`corrmat.py`), computed at plot time only.
+  the extended-DEOM reference, the error metric, and the correlation-matrix basis/contractions.
+  The five reported observables are contractions of `C` (`corrmat.py`).
 - `source/reference.py` — **synced** reference driver (HEOM / extended DEOM, writes
   `corrmat_heom.npz`).
 - `source/config/` — **synced** configs (`A-base_line` … `G-linear_quad`, plus the retired
   `A-base_line_tf6` test config).  `mkct4oqs` owns them.
-- `source/FIG0@corrmat.py`, `source/FIG4@robustness.py` — **synced** canonical figure scripts:
-  `FIG0` draws the 4x4 `C_ij(t)` pages of every method found here and `FIG4` the
-  `<method>@<prefix>.pdf` comparison figures, overlaying the reference `corrmat_heom.npz` that
-  `tools/link_heom.sh` places in `source/output/data/<prefix>/`.  Both read the data root
-  `./output/data` by default (`-ref DIR` for another root; without a reference the `qhm` pages are
-  drawn alone).  `FIG0` also takes `-label TAG` (a tagged run) and `-tmax T` (axis window, file
-  suffixed `_t<T>`); `FIG4` draws a group that holds only some of the four cases from the cases
-  present, so a single-case method still yields its reduced pages.  Both flags are defined in
-  `mkct4oqs/AGENTS.md`.
 - `source/environment.yaml`, `source/requirements.txt` — the `sh` environment.
 - `.github/workflows/ci.yaml`, `.github/actions/sh-env/action.yml` — CI (see below).
 - `tools/sync_from_mkct.sh` — copies the shared pieces from `../mkct4oqs/source`.
@@ -134,8 +119,6 @@ python sh.py A-base_line -method mash -n_traj 480000 -N 3200 -dt 0.01   # produc
 python sh.py A-base_line -method mash -label tst -n_traj 500 -N 60      # labelled smoke test
 python sh_error.py --configs A-base_line                 # accuracy table
 bash tools/link_heom.sh                                 # reference links (once)
-python FIG0@corrmat.py
-python FIG4@robustness.py
 python library/surface_hopping/validation.py
 ```
 
@@ -221,8 +204,7 @@ built there at all.
   bare names live (default `./config`, then the `config/` beside the bundle when frozen).  A
   missing config is `error: no config file at …` and exit 1.
 - **The bundle is the compute path only.**  `matplotlib`, `PIL`, `qutip`, `lxml`, `tkinter`,
-  `IPython` and `pytest` are excluded; `parse_xlims` lives in `fsutils` (re-exported by `pltools`
-  for the figure scripts), so this driver no longer imports the plotting stack at all.
+  `IPython` and `pytest` are excluded; `parse_xlims` lives in `fsutils`, so this driver imports no plotting stack at all.
 
 - **Linux is built inside `quay.io/pypa/manylinux_2_28_*` (glibc 2.28), not on the runner.**  The
   HPC login node is Rocky Linux 9.6 / **glibc 2.34**, so a binary built on `ubuntu-22.04` (2.35)
@@ -244,10 +226,7 @@ built there at all.
 writes** (the `.npz` path): the driver the bundle freezes, a library module on its import graph, a
 `config/`, or the requirements.  It is not
 finished until the `bin-<sha7>` release exists for that commit and `fetch-binaries.sh` has
-downloaded it with a passing numeric check.  `*.md` is not fundamental, and neither is plotting or
-layout (`source/FIG*.py`, `library/pltools.py`, `library/corrmat.py`, `library/corrmat_page.py`,
-`library/mre.py`): those are verified locally (regenerate the PDF, `latexmk` 0 overfull / 0
-undefined) and build nothing.  Report the sha and the verification line.
+downloaded it with a passing numeric check.  `*.md` is not fundamental and plotting lives in `talks` (it builds nothing here).  Report the sha and the verification line.
 
 On the cluster: extract `dist/sh-linux-x64.tar.gz` and the configs in the home directory, then
 `python3 verify_binary.py sh sh/sh` once on the login node and `./sh/sh A-base_line -method mash …` inside Slurm
