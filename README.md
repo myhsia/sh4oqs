@@ -54,9 +54,9 @@ python library/surface_hopping/validation.py
 
 ## Shared pieces
 
-`source/reference.py`, `source/config/`, `source/FIG0@corrmat.py`, `source/FIG4@robustness.py` and
-`source/library/{qutils,fsutils,pltools,extended_deom,mre,corrmat}.py` are copies of
-the canonical files in the private `mkct4oqs` repository.  After a change there, run
+`source/reference.py`, `source/config/` and
+`source/library/{qutils,fsutils,extended_deom,mre,corrmat}.py` are copies of
+the canonical compute files in the `mkct4oqs` repository.  Plotting code lives only in `talks`.  After a change there, run
 `bash tools/sync_from_mkct.sh` and commit (the public
 [dmrg4oqs](https://github.com/myhsia/dmrg4oqs) mirror does the same).
 
