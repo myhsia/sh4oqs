@@ -54,7 +54,8 @@ tooling/upkeep, and local/CI parity live in the global `repo-rules` skill
   spin-LSC, selected with `-method lsc`.
 - `source/library/surface_hopping/validation.py` — regression suite (exact single-mode and bare
   two-level references).
-- `source/library/{qutils,fsutils,paths,extended_deom,mre,corrmat}.py` — **synced** compute
+- `source/library/{qutils,fsutils,paths,extended_deom,mre,corrmat}.py` and
+  `source/library/moment/params.py` — **synced** compute
   modules: the Pauli basis and `ladder_ops`, the Ohmic density with its Gauss-Legendre modes
   (`ohmic_modes`), thermal bath sampling (`sample_bath`), the coupling parser (`parse_coeffs`),
   file IO (`save_group`/`load_group`), the window parser,

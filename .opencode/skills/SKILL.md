@@ -71,7 +71,7 @@ Plotting lives only in the companion `talks` repository; shared figures read the
   reliable mainly for slow baths and high temperature, and its deviation from HEOM grows as
   `beta` rises.  That residual is the method's regime, not a convergence parameter.
 - The shared compute pieces (`reference.py`, `config/`, `qutils.py`, `fsutils.py`,
-  `paths.py`, `extended_deom.py`, `mre.py`, `corrmat.py`, `source/tools/link_heom.sh`) are
+  `paths.py`, `extended_deom.py`, `mre.py`, `corrmat.py`, `moment/params.py`, `source/tools/link_heom.sh`) are
   copies of the canonical files in `mkct4oqs`; after a change there, run
   `tools/sync_from_mkct.sh` and commit.  Plotting lives only in `talks`.  `link_heom.sh` links
   the reference (`corrmat_heom.npz`, generated in `dmrg4oqs`) into `source/output/data/<prefix>/`.
